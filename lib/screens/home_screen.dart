@@ -37,12 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
   List<FinanceTransaction> _filtered(List<FinanceTransaction> transactions) {
     return switch (_filter) {
       TransactionFilter.all => transactions,
-      TransactionFilter.income => transactions
-          .where((transaction) => transaction.type == TransactionType.income)
-          .toList(growable: false),
-      TransactionFilter.expense => transactions
-          .where((transaction) => transaction.type == TransactionType.expense)
-          .toList(growable: false),
+      TransactionFilter.income => transactions.where((transaction) => transaction.type == TransactionType.income).toList(growable: false),
+      TransactionFilter.expense => transactions.where((transaction) => transaction.type == TransactionType.expense).toList(growable: false),
     };
   }
 
@@ -65,14 +61,11 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    final removed =
-        await context.read<FinanceProvider>().removeTransaction(transaction);
+    final removed = await context.read<FinanceProvider>().removeTransaction(transaction);
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(removed
-            ? 'Transaction deleted.'
-            : 'The transaction could not be deleted.'),
+        content: Text(removed ? 'Transaction deleted.' : 'The transaction could not be deleted.'),
       ),
     );
   }
@@ -156,37 +149,31 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
               ),
+              Text(
+                'Transactions',
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        'Transactions',
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
+                child: SegmentedButton<TransactionFilter>(
+                  showSelectedIcon: false,
+                  segments: const <ButtonSegment<TransactionFilter>>[
+                    ButtonSegment(value: TransactionFilter.all, label: Text('All')),
+                    ButtonSegment(
+                      value: TransactionFilter.income,
+                      label: Text('Income'),
                     ),
-                    SegmentedButton<TransactionFilter>(
-                      showSelectedIcon: false,
-                      segments: const <ButtonSegment<TransactionFilter>>[
-                        ButtonSegment(value: TransactionFilter.all, label: Text('All')),
-                        ButtonSegment(
-                          value: TransactionFilter.income,
-                          label: Text('Income'),
-                        ),
-                        ButtonSegment(
-                          value: TransactionFilter.expense,
-                          label: Text('Expense'),
-                        ),
-                      ],
-                      selected: <TransactionFilter>{_filter},
-                      onSelectionChanged: (selection) {
-                        setState(() => _filter = selection.first);
-                      },
+                    ButtonSegment(
+                      value: TransactionFilter.expense,
+                      label: Text('Expense'),
                     ),
                   ],
+                  selected: <TransactionFilter>{_filter},
+                  onSelectionChanged: (selection) {
+                    setState(() => _filter = selection.first);
+                  },
                 ),
               ),
               Expanded(
