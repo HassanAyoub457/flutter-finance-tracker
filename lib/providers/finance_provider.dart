@@ -29,6 +29,16 @@ class FinanceProvider extends ChangeNotifier {
 
   double get balance => totalIncome - totalExpenses;
 
+  /// Running Whish Money balance: all-time income received through Whish minus
+  /// all-time expenses paid through Whish.
+  double get whishBalance => _transactions
+      .where((transaction) => transaction.paymentMethod == PaymentMethod.whish)
+      .fold<double>(
+        0,
+        (total, transaction) => transaction.type == TransactionType.income
+            ? total + transaction.amount
+            : total - transaction.amount,
+      );
   Future<void> loadTransactions() async {
     _isLoading = true;
     _errorMessage = null;

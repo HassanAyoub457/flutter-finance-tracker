@@ -24,6 +24,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
     'Health',
     'Entertainment',
     'Education',
+    'Savings',
     'Other',
   ];
 
@@ -33,6 +34,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
 
   TransactionType _type = TransactionType.expense;
   String _category = 'Food';
+  PaymentMethod _paymentMethod = PaymentMethod.cash;
   DateTime _date = DateTime.now();
   bool _saving = false;
 
@@ -65,6 +67,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
       category: _category,
       type: _type,
       date: _date,
+      paymentMethod: _paymentMethod,
     );
     final saved =
         await context.read<FinanceProvider>().addTransaction(transaction);
@@ -144,10 +147,33 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                 inputFormatters: <TextInputFormatter>[
                   FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
                 ],
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: 'Amount',
-                  border: OutlineInputBorder(),
-                  prefixIcon: Icon(Icons.attach_money),
+                  border: const OutlineInputBorder(),
+                  prefixIcon: const Icon(Icons.attach_money),
+                  suffixIcon: Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<PaymentMethod>(
+                        value: _paymentMethod,
+                        isDense: true,
+                        borderRadius: BorderRadius.circular(12),
+                        items: PaymentMethod.values
+                            .map(
+                              (method) => DropdownMenuItem<PaymentMethod>(
+                                value: method,
+                                child: Text(method.label),
+                              ),
+                            )
+                            .toList(growable: false),
+                        onChanged: (method) {
+                          if (method != null) {
+                            setState(() => _paymentMethod = method);
+                          }
+                        },
+                      ),
+                    ),
+                  ),
                 ),
                 validator: (value) {
                   final amount = double.tryParse(value?.trim() ?? '');

@@ -1,5 +1,15 @@
 enum TransactionType { income, expense }
 
+/// How the money was paid or received.
+enum PaymentMethod {
+  cash('Cash'),
+  whish('Whish');
+
+  const PaymentMethod(this.label);
+
+  final String label;
+}
+
 class FinanceTransaction {
   const FinanceTransaction({
     this.id,
@@ -8,6 +18,7 @@ class FinanceTransaction {
     required this.category,
     required this.type,
     required this.date,
+    this.paymentMethod = PaymentMethod.cash,
   });
 
   final int? id;
@@ -16,6 +27,7 @@ class FinanceTransaction {
   final String category;
   final TransactionType type;
   final DateTime date;
+  final PaymentMethod paymentMethod;
 
   bool get isIncome => type == TransactionType.income;
 
@@ -26,6 +38,7 @@ class FinanceTransaction {
     String? category,
     TransactionType? type,
     DateTime? date,
+    PaymentMethod? paymentMethod,
   }) {
     return FinanceTransaction(
       id: id ?? this.id,
@@ -34,6 +47,7 @@ class FinanceTransaction {
       category: category ?? this.category,
       type: type ?? this.type,
       date: date ?? this.date,
+      paymentMethod: paymentMethod ?? this.paymentMethod,
     );
   }
 
@@ -45,11 +59,13 @@ class FinanceTransaction {
       'category': category,
       'type': type.name,
       'date': date.toIso8601String(),
+      'payment_method': paymentMethod.name,
     };
   }
 
   factory FinanceTransaction.fromMap(Map<String, Object?> map) {
     final typeName = map['type'] as String;
+    final methodName = map['payment_method'] as String?;
     return FinanceTransaction(
       id: map['id'] as int?,
       title: map['title'] as String,
@@ -57,6 +73,9 @@ class FinanceTransaction {
       category: map['category'] as String,
       type: TransactionType.values.byName(typeName),
       date: DateTime.parse(map['date'] as String),
+      paymentMethod: methodName == null
+          ? PaymentMethod.cash
+          : PaymentMethod.values.byName(methodName),
     );
   }
 }
