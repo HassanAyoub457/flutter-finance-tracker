@@ -16,7 +16,7 @@ class DatabaseService implements TransactionRepository {
     final databasePath = await getDatabasesPath();
     _database = await openDatabase(
       path.join(databasePath, 'personal_finance_tracker.db'),
-      version: 1,
+      version: 2,
       onCreate: (database, version) async {
         await database.execute('''
           CREATE TABLE transactions (
@@ -25,9 +25,17 @@ class DatabaseService implements TransactionRepository {
             amount REAL NOT NULL CHECK(amount > 0),
             category TEXT NOT NULL,
             type TEXT NOT NULL CHECK(type IN ('income', 'expense')),
-            date TEXT NOT NULL
+            date TEXT NOT NULL,
+            payment_method TEXT NOT NULL DEFAULT 'cash'
           )
         ''');
+      },
+      onUpgrade: (database, oldVersion, newVersion) async {
+        if (oldVersion < 2) {
+          await database.execute(
+            "ALTER TABLE transactions ADD COLUMN payment_method TEXT NOT NULL DEFAULT 'cash'",
+          );
+        }
       },
     );
     return _database!;
@@ -54,6 +62,19 @@ class DatabaseService implements TransactionRepository {
   Future<void> delete(int id) async {
     final db = await database;
     await db.delete('transactions', where: 'id = ?', whereArgs: <Object>[id]);
+  }
+
+  @override
+  Future<void> replaceAll(List<FinanceTransaction> transactions) async {
+    final db = await database;
+    await db.transaction((txn) async {
+      await txn.delete('transactions');
+      final batch = txn.batch();
+      for (final transaction in transactions) {
+        batch.insert('transactions', transaction.toMap());
+      }
+      await batch.commit(noResult: true);
+    });
   }
 
   Future<void> close() async {

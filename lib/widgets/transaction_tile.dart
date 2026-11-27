@@ -35,8 +35,8 @@ class TransactionTile extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w600),
         ),
         subtitle: Text(
-          '${transaction.category} • ${DateFormat.yMMMd().format(transaction.date)}',
-          maxLines: 1,
+          '${transaction.category} • ${transaction.paymentMethod.label}\n${DateFormat.yMMMd().format(transaction.date)}',
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
         trailing: Row(
@@ -47,6 +47,7 @@ class TransactionTile extends StatelessWidget {
               style: TextStyle(
                 color: amountColor,
                 fontWeight: FontWeight.w700,
+                fontSize: 16
               ),
             ),
             IconButton(

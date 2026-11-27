@@ -6,4 +6,7 @@ abstract interface class TransactionRepository {
   Future<int> insert(FinanceTransaction transaction);
 
   Future<void> delete(int id);
+
+  /// Replaces every stored transaction with [transactions] atomically.
+  Future<void> replaceAll(List<FinanceTransaction> transactions);
 }
