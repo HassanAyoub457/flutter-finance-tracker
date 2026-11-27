@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Compact stat card that acts as a filter button. It is raised and outlined
 /// so it reads as tappable, and fills with its color when selected.
