@@ -9,10 +9,10 @@ import 'package:provider/provider.dart';
 import '../models/finance_transaction.dart';
 import '../providers/finance_provider.dart';
 import '../services/backup_service.dart';
-import '../widgets/add_transaction_sheet.dart';
 import '../widgets/month_picker_dialog.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/transaction_tile.dart';
+import 'add_transaction_screen.dart';
 import 'statistics_screen.dart';
 
 enum TransactionFilter { all, income, expense }
@@ -30,12 +30,10 @@ class _HomeScreenState extends State<HomeScreen> {
   TransactionFilter _filter = TransactionFilter.all;
 
   Future<void> _openAddTransaction() async {
-    final added = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      showDragHandle: true,
-      builder: (context) => const AddTransactionSheet(),
+    final added = await Navigator.of(context).push<bool>(
+      MaterialPageRoute<bool>(
+        builder: (context) => const AddTransactionScreen(),
+      ),
     );
     if (added == true && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(

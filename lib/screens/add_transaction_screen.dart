@@ -6,14 +6,14 @@ import 'package:provider/provider.dart';
 import '../models/finance_transaction.dart';
 import '../providers/finance_provider.dart';
 
-class AddTransactionSheet extends StatefulWidget {
-  const AddTransactionSheet({super.key});
+class AddTransactionScreen extends StatefulWidget {
+  const AddTransactionScreen({super.key});
 
   @override
-  State<AddTransactionSheet> createState() => _AddTransactionSheetState();
+  State<AddTransactionScreen> createState() => _AddTransactionScreenState();
 }
 
-class _AddTransactionSheetState extends State<AddTransactionSheet> {
+class _AddTransactionScreenState extends State<AddTransactionScreen> {
   static const categories = <String>[
     'Salary',
     'Freelance',
@@ -80,24 +80,17 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, bottomInset + 20),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: <Widget>[
-              Text(
-                'Add transaction',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-              ),
-              const SizedBox(height: 18),
-              SegmentedButton<TransactionType>(
+    return Scaffold(
+      appBar: AppBar(title: const Text('Add transaction')),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: <Widget>[
+                SegmentedButton<TransactionType>(
                 segments: const <ButtonSegment<TransactionType>>[
                   ButtonSegment(
                     value: TransactionType.expense,
@@ -227,6 +220,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
             ],
           ),
         ),
+      ),
       ),
     );
   }
